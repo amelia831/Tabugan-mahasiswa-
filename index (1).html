@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Tabungan Mahasiswa - Cute Blue Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-ice: #f0f9ff;
+      --blue-primary: #0284c7;
+      --blue-bright: #38bdf8;
+      --blue-soft: #bae6fd;
+      --blue-deep: #0369a1;
+      --blue-dark: #0c4a6e;
+      --accent-yellow: #fde047;
+      --accent-gold: #f59e0b;
+      --accent-pink: #f472b6;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-sky);
+      background-image:
+        radial-gradient(#7dd3fc 2px, transparent 2px),
+        radial-gradient(#bae6fd 2px, var(--bg-sky) 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      color: var(--blue-dark);
+      min-height: 100vh;
+      padding: 28px 18px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Bingkai Lucu di Pinggir Layar */
+    .cute-border-frame {
+      position: fixed;
+      inset: 10px;
+      border: 4px dashed var(--blue-bright);
+      border-radius: 30px;
+      pointer-events: none;
+      z-index: 40;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Hiasan Lucu di Pinggir Layar */
+    .edge-decor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      filter: drop-shadow(0 6px 10px rgba(2, 132, 199, 0.18));
+    }
+
+    .decor-top-left {
+      top: 6px;
+      left: 14px;
+      width: 110px;
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .decor-top-right {
+      top: 8px;
+      right: 16px;
+      width: 105px;
+      animation: floatSlow 5s ease-in-out infinite reverse;
+    }
+
+    .decor-mid-left {
+      top: 46%;
+      left: 6px;
+      width: 78px;
+      animation: wiggle 4s ease-in-out infinite;
+    }
+
+    .decor-mid-right {
+      top: 48%;
+      right: 6px;
+      width: 80px;
+      animation: floatSlow 4.2s ease-in-out infinite;
+    }
+
+    .decor-bottom-left {
+      bottom: 8px;
+      left: 16px;
+      width: 100px;
+      animation: wiggle 5s ease-in-out infinite;
+    }
+
+    .decor-bottom-right {
+      bottom: 8px;
+      right: 16px;
+      width: 105px;
+      animation: floatSlow 4.8s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* Container Utama */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Header Card */
+    .header-card {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: var(--white);
+      border-radius: 28px;
+      padding: 28px 32px;
+      text-align: center;
+      border: 4px solid var(--white);
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.22);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 6px rgba(3, 105, 161, 0.35);
+    }
+
+    .header-card p {
+      font-size: 0.98rem;
+      color: #e0f2fe;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .edge-decor {
+        width: 68px !important;
+        opacity: 0.85;
+      }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 26px;
+      padding: 24px;
+      border: 3px solid var(--blue-soft);
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.12);
+    }
+
+    .card-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      color: var(--blue-deep);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--bg-ice);
+      border: 2px solid var(--blue-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    /* Form Input */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      font-size: 0.95rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px 12px 44px;
+      border: 2.5px solid var(--blue-soft);
+      border-radius: 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      background: var(--bg-ice);
+      transition: all 0.2s ease;
+    }
+
+    input[type="number"].no-prefix {
+      padding-left: 16px;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Tombol Pintas Hari */
+    .quick-days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip-btn {
+      background: var(--bg-ice);
+      border: 2px solid var(--blue-soft);
+      color: var(--blue-deep);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover, .chip-btn.active {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: var(--white);
+      transform: translateY(-1px);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: var(--white);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.36);
+    }
+
+    .btn-reset {
+      background: var(--bg-ice);
+      color: var(--blue-deep);
+      border: 2px solid var(--blue-soft);
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--blue-soft);
+    }
+
+    /* Ringkasan Hasil */
+    .summary-highlight {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 2.5px dashed var(--blue-primary);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .summary-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 4px;
+    }
+
+    .summary-amount {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+      font-weight: 700;
+      color: var(--blue-primary);
+      text-shadow: 0 2px 0 var(--white);
+    }
+
+    .stats-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-ice);
+      border: 2px solid var(--blue-soft);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      color: var(--blue-dark);
+    }
+
+    .goal-box {
+      background: #fffbeb;
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #854d0e;
+      line-height: 1.45;
+    }
+
+    /* Tabel Riwayat */
+    .table-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-day-input {
+      padding: 9px 14px;
+      border: 2px solid var(--blue-soft);
+      border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--blue-dark);
+      background: var(--bg-ice);
+      width: 210px;
+    }
+
+    .search-day-input:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      background: var(--white);
+    }
+
+    .table-scroll {
+      max-height: 410px;
+      overflow-y: auto;
+      border-radius: 18px;
+      border: 2.5px solid var(--blue-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: var(--white);
+      z-index: 5;
+    }
+
+    th {
+      padding: 13px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1.5px solid #e0f2fe;
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #e0f2fe;
+    }
+
+    tbody tr.highlight-target {
+      background-color: #fef9c3 !important;
+      color: #854d0e;
+      font-weight: 700;
+    }
+
+    .badge-plus {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: var(--blue-deep);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bingkai Putus-putus Lucu di Pinggir Layar -->
+  <div class="cute-border-frame"></div>
+
+  <!-- Hiasan SVG Lucu Kiri Atas: Awan Tersenyum & Bintang -->
+  <svg class="edge-decor decor-top-left" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M35 75H105C118.807 75 130 63.8071 130 50C130 37.3389 120.585 26.8781 108.362 25.2266C103.541 13.3688 91.9113 5 78.3333 5C61.9082 5 48.3526 17.2725 46.2738 33.1466C42.9056 31.1476 38.9721 30 34.7619 30C22.1907 30 12 40.1907 12 52.7619C12 65.0528 21.7478 75 35 75Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="5"/>
+    <circle cx="56" cy="48" r="4" fill="#0C4A6E"/>
+    <circle cx="88" cy="48" r="4" fill="#0C4A6E"/>
+    <ellipse cx="48" cy="54" rx="5" ry="3" fill="#F472B6" opacity="0.7"/>
+    <ellipse cx="96" cy="54" rx="5" ry="3" fill="#F472B6" opacity="0.7"/>
+    <path d="M66 53C68.5 57 75.5 57 78 53" stroke="#0C4A6E" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M22 15L25 22L32 25L25 28L22 35L19 28L12 25L19 22L22 15Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2"/>
+  </svg>
+
+  <!-- Hiasan SVG Lucu Kanan Atas: Celengan Kucing Biru & Koin -->
+  <svg class="edge-decor decor-top-right" viewBox="0 0 130 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="65" cy="20" r="14" fill="#FDE047" stroke="#F59E0B" stroke-width="4"/>
+    <text x="65" y="25" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#B45309">Rp</text>
+    <path d="M32 52L24 28L48 40L32 52Z" fill="#38BDF8" stroke="#0284C7" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M98 52L106 28L82 40L98 52Z" fill="#38BDF8" stroke="#0284C7" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="65" cy="74" rx="44" ry="36" fill="#7DD3FC" stroke="#0284C7" stroke-width="4.5"/>
+    <rect x="52" y="43" width="26" height="6" rx="3" fill="#0C4A6E"/>
+    <circle cx="48" cy="72" r="4.5" fill="#0C4A6E"/>
+    <circle cx="82" cy="72" r="4.5" fill="#0C4A6E"/>
+    <ellipse cx="38" cy="79" rx="6" ry="3.5" fill="#F472B6" opacity="0.75"/>
+    <ellipse cx="92" cy="79" rx="6" ry="3.5" fill="#F472B6" opacity="0.75"/>
+    <path d="M59 78C62 82 65 78 65 78C65 78 68 82 71 78" stroke="#0C4A6E" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+
+  <!-- Hiasan SVG Lucu Tengah Kiri: Koin Emas Berkilau -->
+  <svg class="edge-decor decor-mid-left" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="45" cy="45" r="32" fill="#FDE047" stroke="#F59E0B" stroke-width="5"/>
+    <circle cx="45" cy="45" r="23" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <text x="45" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#B45309">5K</text>
+  </svg>
+
+  <!-- Hiasan SVG Lucu Tengah Kanan: Bintang Biru Pastel -->
+  <svg class="edge-decor decor-mid-right" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M45 10L55.5 31.5L79 35L62 51.5L66 75L45 64L24 75L28 51.5L11 35L34.5 31.5L45 10Z" fill="#BAE6FD" stroke="#0284C7" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="39" cy="44" r="3" fill="#0C4A6E"/>
+    <circle cx="51" cy="44" r="3" fill="#0C4A6E"/>
+    <path d="M42 50C43.5 52.5 46.5 52.5 48 50" stroke="#0C4A6E" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <!-- Hiasan SVG Lucu Kiri Bawah: Tumpukan Buku Kuliah -->
+  <svg class="edge-decor decor-bottom-left" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="16" y="62" width="88" height="22" rx="8" fill="#0284C7" stroke="#0C4A6E" stroke-width="4"/>
+    <rect x="24" y="67" width="72" height="12" rx="4" fill="#E0F2FE"/>
+    <rect x="22" y="40" width="80" height="22" rx="8" fill="#38BDF8" stroke="#0C4A6E" stroke-width="4"/>
+    <rect x="30" y="45" width="64" height="12" rx="4" fill="#FFFFFF"/>
+    <rect x="28" y="18" width="68" height="22" rx="8" fill="#FDE047" stroke="#B45309" stroke-width="4"/>
+    <circle cx="54" cy="29" r="2.5" fill="#78350F"/>
+    <circle cx="70" cy="29" r="2.5" fill="#78350F"/>
+    <path d="M59 32C61 34 63 34 65 32" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <!-- Hiasan SVG Lucu Kanan Bawah: Celengan Babi Biru Pastel -->
+  <svg class="edge-decor decor-bottom-right" viewBox="0 0 130 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="36" y="76" width="12" height="18" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="4"/>
+    <rect x="78" y="76" width="12" height="18" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="4"/>
+    <ellipse cx="64" cy="54" rx="44" ry="32" fill="#BAE6FD" stroke="#0284C7" stroke-width="4.5"/>
+    <ellipse cx="26" cy="56" rx="12" ry="9" fill="#7DD3FC" stroke="#0284C7" stroke-width="4"/>
+    <circle cx="23" cy="56" r="2" fill="#0C4A6E"/>
+    <circle cx="29" cy="56" r="2" fill="#0C4A6E"/>
+    <circle cx="44" cy="46" r="4" fill="#0C4A6E"/>
+    <path d="M56 26H74" stroke="#0C4A6E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M108 50C116 46 118 58 110 58" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="badge-pill">📘 Target Buku & Kebutuhan Kuliah</div>
+      <h1>Simulasi Tabungan Mahasiswa</h1>
+      <p>Hitung perkembangan tabungan harianmu secara otomatis menggunakan perulangan JavaScript. Konsisten menabung setiap hari agar target kuliah tercapai!</p>
+    </header>
+
+    <!-- Grid Utama: Form Input & Ringkasan Hasil -->
+    <div class="main-grid">
+      <!-- Kolom Kiri: Form Input -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="icon-box">💰</span>
+          Atur Rencana Tabungan
+        </h2>
+
+        <form id="savingForm">
+          <div class="form-group">
+            <label for="initialBalance">Saldo Awal (Rp)</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">Rp</span>
+              <input type="number" id="initialBalance" value="100000" min="0" step="1000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dailySaving">Nominal Tabungan Harian (Rp)</label>
+            <div class="input-wrapper">
+              <span class="input-prefix">Rp</span>
+              <input type="number" id="dailySaving" value="5000" min="0" step="500" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="totalDays">Jumlah Hari Menabung</label>
+            <div class="input-wrapper">
+              <input type="number" id="totalDays" class="no-prefix" value="365" min="1" max="3650" required />
+            </div>
+          </div>
+
+          <div class="quick-days">
+            <button type="button" class="chip-btn" data-days="30">30 Hari</button>
+            <button type="button" class="chip-btn" data-days="100">100 Hari</button>
+            <button type="button" class="chip-btn" data-days="180">180 Hari</button>
+            <button type="button" class="chip-btn active" data-days="365">365 Hari (1 Tahun)</button>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">✨ Hitung Tabungan</button>
+            <button type="button" id="resetBtn" class="btn-reset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Kolom Kanan: Ringkasan Hasil -->
+      <section class="card">
+        <h2 class="card-title">
+          <span class="icon-box">🎯</span>
+          Hasil Simulasi Tabungan
+        </h2>
+
+        <div class="summary-highlight">
+          <div class="summary-label" id="resultDayLabel">Total Saldo Akhir pada Hari ke-365</div>
+          <div class="summary-amount" id="finalBalanceDisplay">Rp1.925.000</div>
+        </div>
+
+        <div class="stats-mini-grid">
+          <div class="stat-box">
+            <span>Saldo Awal</span>
+            <strong id="statInitial">Rp100.000</strong>
+          </div>
+          <div class="stat-box">
+            <span>Total Setoran</span>
+            <strong id="statDeposits">Rp1.825.000</strong>
+          </div>
+          <div class="stat-box">
+            <span>Durasi</span>
+            <strong id="statDays">365 Hari</strong>
+          </div>
+        </div>
+
+        <div class="goal-box" id="goalEstimate">
+          📚 <strong>Estimasi Manfaat Kuliah:</strong> Dengan saldo <strong>Rp1.925.000</strong>, kamu bisa membeli sekitar <strong>19 buku kuliah</strong> (estimasi Rp100.000/buku) atau mencicil kebutuhan semester!
+        </div>
+      </section>
+    </div>
+
+    <!-- Tabel Riwayat Perkembangan Saldo -->
+    <section class="card">
+      <div class="table-header-bar">
+        <h2 class="card-title" style="margin-bottom: 0;">
+          <span class="icon-box">📊</span>
+          Riwayat Perkembangan Saldo Harian
+        </h2>
+        <input
+          type="number"
+          id="filterDayInput"
+          class="search-day-input"
+          placeholder="Cari hari ke-... (misal: 365)"
+          min="1"
+        />
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Hari ke-</th>
+              <th>Saldo Sebelum</th>
+              <th>Setoran Harian</th>
+              <th>Saldo Akhir</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note">💙 Dibuat dengan JavaScript Loop • Semangat Menabung untuk Masa Depan Kuliah!</p>
+  </div>
+
+  <script>
+    const savingForm = document.getElementById('savingForm');
+    const initialBalanceInput = document.getElementById('initialBalance');
+    const dailySavingInput = document.getElementById('dailySaving');
+    const totalDaysInput = document.getElementById('totalDays');
+    const resetBtn = document.getElementById('resetBtn');
+    const filterDayInput = document.getElementById('filterDayInput');
+    const chipButtons = document.querySelectorAll('.chip-btn');
+
+    const resultDayLabel = document.getElementById('resultDayLabel');
+    const finalBalanceDisplay = document.getElementById('finalBalanceDisplay');
+    const statInitial = document.getElementById('statInitial');
+    const statDeposits = document.getElementById('statDeposits');
+    const statDays = document.getElementById('statDays');
+    const goalEstimate = document.getElementById('goalEstimate');
+    const historyTableBody = document.getElementById('historyTableBody');
+
+    let simulationData = [];
+
+    function formatRupiah(angka) {
+      return 'Rp' + angka.toLocaleString('id-ID');
+    }
+
+    function runSimulation() {
+      const saldoAwal = Math.max(0, Number(initialBalanceInput.value) || 0);
+      const tabunganHarian = Math.max(0, Number(dailySavingInput.value) || 0);
+      const jumlahHari = Math.max(1, Math.min(3650, Math.floor(Number(totalDaysInput.value) || 1)));
+
+      totalDaysInput.value = jumlahHari;
+      simulationData = [];
+
+      let saldoBerjalan = saldoAwal;
+
+      // Perulangan untuk menghitung perkembangan saldo setiap hari
+      for (let hari = 1; hari <= jumlahHari; hari++) {
+        const saldoSebelum = saldoBerjalan;
+        saldoBerjalan += tabunganHarian;
+
+        simulationData.push({
+          hari: hari,
+          saldoSebelum: saldoSebelum,
+          setoran: tabunganHarian,
+          saldoAkhir: saldoBerjalan
+        });
+      }
+
+      const totalSetoran = tabunganHarian * jumlahHari;
+      const saldoAkhir = saldoBerjalan;
+
+      // Perbarui ringkasan hasil
+      resultDayLabel.textContent = `Total Saldo Akhir pada Hari ke-${jumlahHari}`;
+      finalBalanceDisplay.textContent = formatRupiah(saldoAkhir);
+      statInitial.textContent = formatRupiah(saldoAwal);
+      statDeposits.textContent = formatRupiah(totalSetoran);
+      statDays.textContent = `${jumlahHari} Hari`;
+
+      const estimasiBuku = Math.floor(saldoAkhir / 100000);
+      goalEstimate.innerHTML = `📚 <strong>Estimasi Manfaat Kuliah:</strong> Dengan saldo <strong>${formatRupiah(saldoAkhir)}</strong>, kamu bisa membeli sekitar <strong>${estimasiBuku} buku kuliah</strong> (estimasi Rp100.000/buku) atau memenuhi kebutuhan kuliah lainnya!`;
+
+      // Perbarui status tombol pintas hari
+      chipButtons.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.days) === jumlahHari);
+      });
+
+      renderTable(filterDayInput.value);
+    }
+
+    function renderTable(filterDay = '') {
+      const targetDay = Number(filterDay);
+      const dataToRender = targetDay > 0
+        ? simulationData.filter((item) => item.hari === targetDay)
+        : simulationData;
+
+      if (dataToRender.length === 0) {
+        historyTableBody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align:center; padding:20px; color:#0369a1;">
+              Hari ke-${targetDay} berada di luar rentang simulasi (1 - ${simulationData.length} hari).
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const rowsHtml = dataToRender.map((item) => {
+        const isLastDay = item.hari === simulationData.length;
+        return `
+          <tr class="${isLastDay ? 'highlight-target' : ''}">
+            <td>Hari ke-${item.hari} ${isLastDay ? '🏆' : ''}</td>
+            <td>${formatRupiah(item.saldoSebelum)}</td>
+            <td><span class="badge-plus">+ ${formatRupiah(item.setoran)}</span></td>
+            <td><strong>${formatRupiah(item.saldoAkhir)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      historyTableBody.innerHTML = rowsHtml;
+    }
+
+    savingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runSimulation();
+    });
+
+    chipButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        totalDaysInput.value = btn.dataset.days;
+        filterDayInput.value = '';
+        runSimulation();
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      initialBalanceInput.value = 100000;
+      dailySavingInput.value = 5000;
+      totalDaysInput.value = 365;
+      filterDayInput.value = '';
+      runSimulation();
+    });
+
+    filterDayInput.addEventListener('input', (e) => {
+      renderTable(e.target.value);
+    });
+
+    // Jalankan simulasi otomatis saat pertama kali dibuka
+    runSimulation();
+  </script>
+</body>
+</html>
